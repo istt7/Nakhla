@@ -102,6 +102,7 @@ for(let i=0;i<12;i++){
  ring.rotation.x=Math.PI/2; ring.position.set(x,y,0); palm.add(ring);
 }
 const crown=new THREE.Vector3(.18,3.68,0);
+const frondGroup=new THREE.Group(); palm.add(frondGroup);
 const frondMats=[
  new THREE.MeshStandardMaterial({color:0x536f48,roughness:.88,side:THREE.DoubleSide}),
  new THREE.MeshStandardMaterial({color:0x718653,roughness:.88,side:THREE.DoubleSide}),
@@ -114,7 +115,7 @@ function addLeaflet(a,pt,tangent,side,len,mat){
  const mid=pt.clone().lerp(tip,.52).add(new THREE.Vector3(0,.055,0));
  const curve=new THREE.QuadraticBezierCurve3(pt,mid,tip);
  const leaf=new THREE.Mesh(new THREE.TubeGeometry(curve,7,.014,4,false),mat);
- palm.add(leaf);
+ frondGroup.add(leaf);
 }
 for(let i=0;i<19;i++){
  const a=(i/19)*Math.PI*2 + .13;
@@ -124,7 +125,7 @@ for(let i=0;i<19;i++){
  const mid=new THREE.Vector3(.18+dx*1.12,4.35+(i%4)*.08,dz*1.12);
  const curve=new THREE.QuadraticBezierCurve3(crown,mid,end);
  const mat=frondMats[i%3];
- palm.add(new THREE.Mesh(new THREE.TubeGeometry(curve,44,.032,7,false),new THREE.MeshStandardMaterial({color:0x9ca56d,roughness:.9})));
+ frondGroup.add(new THREE.Mesh(new THREE.TubeGeometry(curve,44,.032,7,false),new THREE.MeshStandardMaterial({color:0x9ca56d,roughness:.9})));
  for(let n=1;n<=18;n++){
   const t=n/20,pt=curve.getPoint(t),tan=curve.getTangent(t);
   const len=(.48+Math.sin(t*Math.PI)*.12)*(1-t*.28);
@@ -165,7 +166,12 @@ const giftGroup=new THREE.Group();scene.add(giftGroup);
 function giftObject(g,index){let group=new THREE.Group();let box=new THREE.Mesh(new THREE.BoxGeometry(.43,.36,.38),new THREE.MeshStandardMaterial({color:[0xc99b55,0x8d9c70,0xb87559,0xd8c18b,0x8e789d][index%5],roughness:.55}));group.add(box);let ribbon=new THREE.Mesh(new THREE.BoxGeometry(.08,.38,.395),new THREE.MeshStandardMaterial({color:0xf0d99c,metalness:.25,roughness:.35}));group.add(ribbon);let cross=new THREE.Mesh(new THREE.BoxGeometry(.445,.07,.07),ribbon.material);cross.position.y=.05;group.add(cross);let bow=new THREE.Mesh(new THREE.TorusGeometry(.10,.025,6,12),ribbon.material);bow.position.y=.24;bow.rotation.x=Math.PI/2;group.add(bow);group.position.set(Math.cos(index*2.4)* (1.75+(index%2)*.35),1.15+(index%4)*.58,Math.sin(index*2.4)*1.35);group.rotation.y=index*.8;group.userData.gift=g;group.userData.float=index;giftGroup.add(group);giftMeshes.push(group)}
 function rebuildGifts(){while(giftGroup.children.length)giftGroup.remove(giftGroup.children[0]);giftMeshes=[];data.gifts.forEach(giftObject);$('counter').textContent=data.gifts.length+' هدايا على النخلة';$('varietyLabel').textContent='نخلة '+data.variety}
 function persist(){localStorage.setItem(key,JSON.stringify(data))}
-function refresh(){rebuildDates(); $('headline').textContent=data.owner?'نخلة '+data.owner:'كل غصنٍ يحمل حكاية';$('subline').textContent=data.owner?'هذه النخلة لكِ، وكل هدية عليها تحمل محبة شخصٍ ما.':'هنا تنمو الهدايا بالمحبة، وتبقى الكلمات معلّقة مثل ثمرٍ لا يغيب.';rebuildGifts()}
+function refresh(){
+ const v=data.variety||'خَلاص';
+ if(v.includes('سُكَّري')){frondGroup.scale.set(1.08,1,1.03);frondGroup.rotation.y=.08;}
+ else if(v.includes('عَجوة')){frondGroup.scale.set(.88,.96,.91);frondGroup.rotation.y=-.12;}
+ else{frondGroup.scale.set(1,1,1);frondGroup.rotation.y=0;}
+ rebuildDates(); $('headline').textContent=data.owner?'نخلة '+data.owner:'كل غصنٍ يحمل حكاية';$('subline').textContent=data.owner?'هذه النخلة لكِ، وكل هدية عليها تحمل محبة شخصٍ ما.':'هنا تنمو الهدايا بالمحبة، وتبقى الكلمات معلّقة مثل ثمرٍ لا يغيب.';rebuildGifts()}
 function resize(){let w=$('scene').clientWidth,h=$('scene').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('scene'));
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();function hit(e){let r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);let hits=ray.intersectObjects(giftMeshes,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!obj.userData.gift)obj=obj.parent;if(obj.userData.gift)openGift(obj.userData.gift)}}
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;downX=e.clientX;downY=e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(dragging&&Math.hypot(e.clientX-downX,e.clientY-downY)<7)hit(e);dragging=false});renderer.domElement.addEventListener('pointermove',e=>{if(dragging){rotY+=(e.clientX-downX)*.006;downX=e.clientX;downY=e.clientY}});
