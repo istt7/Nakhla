@@ -31,6 +31,22 @@ main{position:relative;z-index:1;max-width:1250px;margin:auto;padding:38px 24px 
 .message-card{text-align:center;padding:8px 4px}.gift-emoji{font-size:44px;margin:4px 0 13px;filter:drop-shadow(0 5px 12px #0005)}.message-card h2{margin-bottom:8px}.message-card p{color:#e6dfc9;line-height:2;font-size:15px;white-space:pre-wrap}.from{color:var(--gold);font-size:12px;margin-top:18px}
 .toast{position:fixed;z-index:20;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;background:#e0c17b;color:#1a241a;padding:10px 18px;border-radius:30px;font-size:12px;transition:.25s;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){header{padding:17px 18px}.top-note{font-size:10px}main{padding:28px 13px 40px}.stage{height:490px;min-height:0;border-radius:20px}.intro p{font-size:12px}.stage-title{font-size:10px}.stage-count{font-size:10px}.controls{gap:8px}.btn{padding:11px 17px;font-size:12px}.footer-note{padding:0 15px}}
+
+/* Night oasis art direction */
+body:before{background:
+radial-gradient(ellipse at 50% 72%,#52604455 0%,transparent 38%),
+radial-gradient(ellipse at 50% 0%,#263a4b 0%,#172b32 42%,#0c1718 82%)}
+#stars{opacity:.22;background-size:390px 330px}
+.stage{border:1px solid #b9ad7b2b;border-radius:30px;
+background:radial-gradient(ellipse at 50% 88%,#a88c5230,transparent 48%),
+linear-gradient(180deg,#162b35bb 0%,#152a28a8 55%,#1a281dcc 100%);
+box-shadow:0 26px 90px #0007,inset 0 0 90px #d4c18a09}
+.stage:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.6;
+background:linear-gradient(180deg,transparent 55%,#0b1714aa 100%)}
+.stage:after{bottom:8%;height:2px;background:linear-gradient(90deg,transparent,#d9bd7940,#d9bd7940,transparent)}
+.intro .eyebrow{letter-spacing:1px}
+.intro h1{font-size:clamp(30px,5vw,50px)}
+.btn{box-shadow:0 7px 22px #0003}
 </style></head>
 <body><div id="stars"></div>
 <header><div class="brand">نَخْلَة<small>هدايا من القلب</small></div><div class="top-note">مساحة صغيرة.. وأثر يبقى 🌙</div></header>
@@ -61,20 +77,95 @@ const ground=new THREE.Mesh(new THREE.CircleGeometry(4,80),new THREE.MeshBasicMa
 const trunkMat=new THREE.MeshStandardMaterial({color:0x85613c,roughness:.9}),leafMat=new THREE.MeshStandardMaterial({color:0x829b65,roughness:.8,side:THREE.DoubleSide}),leafLight=new THREE.MeshStandardMaterial({color:0xa3b77b,roughness:.8,side:THREE.DoubleSide});
 const palm=new THREE.Group();scene.add(palm);
 function tube(points,r,mat){const curve=new THREE.CatmullRomCurve3(points);const mesh=new THREE.Mesh(new THREE.TubeGeometry(curve,28,r,7,false),mat);palm.add(mesh)}
-// curved, subtly segmented palm trunk
-for(let i=0;i<9;i++){let y=i*.39;let x=Math.sin(y*.35)*.15;let seg=new THREE.Mesh(new THREE.CylinderGeometry(.22-i*.008,.27-i*.008,.43,12),trunkMat);seg.position.set(x,y+.2,0);palm.add(seg);let ring=new THREE.Mesh(new THREE.TorusGeometry(.235-i*.008,.018,5,16),new THREE.MeshStandardMaterial({color:0xb18a58,roughness:1}));ring.rotation.x=Math.PI/2;ring.position.set(x,y+.4,0);palm.add(ring)}
-const crown=new THREE.Vector3(.15,3.5,0);
-for(let i=0;i<11;i++){let a=i*Math.PI*2/11;let dx=Math.cos(a),dz=Math.sin(a);let end=new THREE.Vector3(dx*2.35,2.75+Math.sin(i*1.7)*.18,dz*2.35);let mid=new THREE.Vector3(dx*1.05,4.05+Math.sin(i*2)*.15,dz*1.05);let curve=new THREE.QuadraticBezierCurve3(crown,mid,end);let stem=new THREE.Mesh(new THREE.TubeGeometry(curve,32,.035,6,false),leafLight);palm.add(stem);
-for(let s=1;s<=10;s++){let t=s/11,pt=curve.getPoint(t),tangent=curve.getTangent(t);for(let side of [-1,1]){let len=.38*(1-t*.3);let dir=new THREE.Vector3(-tangent.y, tangent.x,0).normalize();dir.applyAxisAngle(new THREE.Vector3(0,1,0),a);let tip=pt.clone().add(new THREE.Vector3(dx*len*.3, -.08-len*.45,dz*len*.3)).addScaledVector(dir,side*len*.45);let midp=pt.clone().lerp(tip,.5);let leafCurve=new THREE.QuadraticBezierCurve3(pt,midp.clone().add(new THREE.Vector3(0,.1,0)),tip);let leaf=new THREE.Mesh(new THREE.TubeGeometry(leafCurve,7,.022,4,false),i%3===0?leafLight:leafMat);palm.add(leaf)}}}
-const datesMat=new THREE.MeshStandardMaterial({color:0x9b4e2f,roughness:.55});
-for(let i=0;i<9;i++){let a=i*2.4;let d=new THREE.Mesh(new THREE.SphereGeometry(.105,12,12),datesMat);d.scale.set(.8,1.35,.8);d.position.set(.15+Math.cos(a)*.38,3.38+(i%3)*.13,Math.sin(a)*.38);palm.add(d)}
+
+// Palm anatomy: a taller, fuller crown with many individually tapered leaflets.
+const barkMat=new THREE.MeshStandardMaterial({color:0x79583a,roughness:1});
+const barkLight=new THREE.MeshStandardMaterial({color:0x98734b,roughness:1});
+const fiberMat=new THREE.MeshStandardMaterial({color:0x604832,roughness:1});
+const trunkCurve=new THREE.CatmullRomCurve3([
+ new THREE.Vector3(0,0,0),new THREE.Vector3(-.05,1.1,0),
+ new THREE.Vector3(.02,2.2,0),new THREE.Vector3(.14,3.25,0),
+ new THREE.Vector3(.18,3.75,0)
+]);
+palm.add(new THREE.Mesh(new THREE.TubeGeometry(trunkCurve,48,.245,14,false),barkMat));
+for(let i=0;i<34;i++){
+ const y=.12+i*.105, x=-.045+Math.sin(y*.42)*.10;
+ const a=i*2.399;
+ const fiber=new THREE.Mesh(new THREE.CylinderGeometry(.006,.012,.42+Math.random()*.18,5),i%3?fiberMat:barkLight);
+ fiber.position.set(x+Math.cos(a)*.19,y,Math.sin(a)*.19);
+ fiber.rotation.z=(Math.random()-.5)*.28; fiber.rotation.x=(Math.random()-.5)*.3;
+ palm.add(fiber);
+}
+for(let i=0;i<12;i++){
+ const y=.22+i*.29, x=-.04+Math.sin(y*.42)*.10;
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(.238-y*.012,.012,5,32),barkLight);
+ ring.rotation.x=Math.PI/2; ring.position.set(x,y,0); palm.add(ring);
+}
+const crown=new THREE.Vector3(.18,3.68,0);
+const frondMats=[
+ new THREE.MeshStandardMaterial({color:0x536f48,roughness:.88,side:THREE.DoubleSide}),
+ new THREE.MeshStandardMaterial({color:0x718653,roughness:.88,side:THREE.DoubleSide}),
+ new THREE.MeshStandardMaterial({color:0x87965d,roughness:.9,side:THREE.DoubleSide})
+];
+function addLeaflet(a,pt,tangent,side,len,mat){
+ const radial=new THREE.Vector3(Math.cos(a),0,Math.sin(a));
+ const lateral=new THREE.Vector3(-Math.sin(a),0,Math.cos(a)).multiplyScalar(side);
+ const tip=pt.clone().addScaledVector(radial,len*.23).addScaledVector(lateral,len*.62).add(new THREE.Vector3(0,-len*.48,0));
+ const mid=pt.clone().lerp(tip,.52).add(new THREE.Vector3(0,.055,0));
+ const curve=new THREE.QuadraticBezierCurve3(pt,mid,tip);
+ const leaf=new THREE.Mesh(new THREE.TubeGeometry(curve,7,.014,4,false),mat);
+ palm.add(leaf);
+}
+for(let i=0;i<19;i++){
+ const a=(i/19)*Math.PI*2 + .13;
+ const dx=Math.cos(a),dz=Math.sin(a);
+ const droop=.28+((i%5)/5)*.2;
+ const end=new THREE.Vector3(.18+dx*(2.55+(i%3)*.12),2.95-droop,dz*(2.45+(i%4)*.08));
+ const mid=new THREE.Vector3(.18+dx*1.12,4.35+(i%4)*.08,dz*1.12);
+ const curve=new THREE.QuadraticBezierCurve3(crown,mid,end);
+ const mat=frondMats[i%3];
+ palm.add(new THREE.Mesh(new THREE.TubeGeometry(curve,44,.032,7,false),new THREE.MeshStandardMaterial({color:0x9ca56d,roughness:.9})));
+ for(let n=1;n<=18;n++){
+  const t=n/20,pt=curve.getPoint(t),tan=curve.getTangent(t);
+  const len=(.48+Math.sin(t*Math.PI)*.12)*(1-t*.28);
+  addLeaflet(a,pt,tan,-1,len,mat);
+  addLeaflet(a,pt,tan,1,len,mat);
+ }
+}
+// Separate date bunches: cultivar affects color, size and density.
+const fruitGroup=new THREE.Group(); palm.add(fruitGroup);
+function rebuildDates(){
+ while(fruitGroup.children.length) fruitGroup.remove(fruitGroup.children[0]);
+ const v=data.variety||'خَلاص';
+ const cfg=v.includes('سُكَّري')?{color:0xd7a94d,count:76,size:.085,elong:1.12}:
+  v.includes('عَجوة')?{color:0x38251f,count:94,size:.073,elong:1.25}:
+  {color:0x9b5932,count:82,size:.081,elong:1.18};
+ const fruitMat=new THREE.MeshStandardMaterial({color:cfg.color,roughness:.62});
+ for(let b=0;b<6;b++){
+  const angle=b*Math.PI/3+.3;
+  const anchor=new THREE.Vector3(.18+Math.cos(angle)*.24,3.53,Math.sin(angle)*.24);
+  const stemCurve=new THREE.CatmullRomCurve3([anchor,anchor.clone().add(new THREE.Vector3(Math.cos(angle)*.18,-.28,Math.sin(angle)*.18)),anchor.clone().add(new THREE.Vector3(Math.cos(angle)*.26,-.66,Math.sin(angle)*.26))]);
+  fruitGroup.add(new THREE.Mesh(new THREE.TubeGeometry(stemCurve,16,.018,5,false),barkLight));
+  for(let j=0;j<Math.ceil(cfg.count/6);j++){
+   const t=j/Math.ceil(cfg.count/6),spread=.16+Math.sin(t*Math.PI)*.17;
+   const theta=j*2.399+b*.7;
+   const d=new THREE.Mesh(new THREE.SphereGeometry(cfg.size,10,9),fruitMat);
+   d.scale.set(.88,cfg.elong,.88);
+   d.position.set(anchor.x+Math.cos(angle)*(.12+t*.24)+Math.cos(theta)*spread,
+    3.48-t*.68+Math.sin(theta)*spread*.65,
+    anchor.z+Math.sin(angle)*(.12+t*.24)+Math.sin(theta)*spread);
+   fruitGroup.add(d);
+  }
+ }
+}
+rebuildDates();
 // soft magical dust
 const dustGeo=new THREE.BufferGeometry(),dustCount=300,dustPos=new Float32Array(dustCount*3);for(let i=0;i<dustCount;i++){let r=2+Math.random()*7,a=Math.random()*Math.PI*2;dustPos[i*3]=Math.cos(a)*r;dustPos[i*3+1]=Math.random()*7;dustPos[i*3+2]=Math.sin(a)*r}dustGeo.setAttribute('position',new THREE.BufferAttribute(dustPos,3));const dust=new THREE.Points(dustGeo,new THREE.PointsMaterial({color:0xe8d39b,size:.025,transparent:true,opacity:.7}));scene.add(dust);
 const giftGroup=new THREE.Group();scene.add(giftGroup);
 function giftObject(g,index){let group=new THREE.Group();let box=new THREE.Mesh(new THREE.BoxGeometry(.43,.36,.38),new THREE.MeshStandardMaterial({color:[0xc99b55,0x8d9c70,0xb87559,0xd8c18b,0x8e789d][index%5],roughness:.55}));group.add(box);let ribbon=new THREE.Mesh(new THREE.BoxGeometry(.08,.38,.395),new THREE.MeshStandardMaterial({color:0xf0d99c,metalness:.25,roughness:.35}));group.add(ribbon);let cross=new THREE.Mesh(new THREE.BoxGeometry(.445,.07,.07),ribbon.material);cross.position.y=.05;group.add(cross);let bow=new THREE.Mesh(new THREE.TorusGeometry(.10,.025,6,12),ribbon.material);bow.position.y=.24;bow.rotation.x=Math.PI/2;group.add(bow);group.position.set(Math.cos(index*2.4)* (1.75+(index%2)*.35),1.15+(index%4)*.58,Math.sin(index*2.4)*1.35);group.rotation.y=index*.8;group.userData.gift=g;group.userData.float=index;giftGroup.add(group);giftMeshes.push(group)}
 function rebuildGifts(){while(giftGroup.children.length)giftGroup.remove(giftGroup.children[0]);giftMeshes=[];data.gifts.forEach(giftObject);$('counter').textContent=data.gifts.length+' هدايا على النخلة';$('varietyLabel').textContent='نخلة '+data.variety}
 function persist(){localStorage.setItem(key,JSON.stringify(data))}
-function refresh(){ $('headline').textContent=data.owner?'نخلة '+data.owner:'كل غصنٍ يحمل حكاية';$('subline').textContent=data.owner?'هذه النخلة لكِ، وكل هدية عليها تحمل محبة شخصٍ ما.':'هنا تنمو الهدايا بالمحبة، وتبقى الكلمات معلّقة مثل ثمرٍ لا يغيب.';rebuildGifts()}
+function refresh(){rebuildDates(); $('headline').textContent=data.owner?'نخلة '+data.owner:'كل غصنٍ يحمل حكاية';$('subline').textContent=data.owner?'هذه النخلة لكِ، وكل هدية عليها تحمل محبة شخصٍ ما.':'هنا تنمو الهدايا بالمحبة، وتبقى الكلمات معلّقة مثل ثمرٍ لا يغيب.';rebuildGifts()}
 function resize(){let w=$('scene').clientWidth,h=$('scene').clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe($('scene'));
 const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();function hit(e){let r=renderer.domElement.getBoundingClientRect();pointer.x=((e.clientX-r.left)/r.width)*2-1;pointer.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(pointer,camera);let hits=ray.intersectObjects(giftMeshes,true);if(hits.length){let obj=hits[0].object;while(obj.parent&&!obj.userData.gift)obj=obj.parent;if(obj.userData.gift)openGift(obj.userData.gift)}}
 renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;downX=e.clientX;downY=e.clientY});renderer.domElement.addEventListener('pointerup',e=>{if(dragging&&Math.hypot(e.clientX-downX,e.clientY-downY)<7)hit(e);dragging=false});renderer.domElement.addEventListener('pointermove',e=>{if(dragging){rotY+=(e.clientX-downX)*.006;downX=e.clientX;downY=e.clientY}});
